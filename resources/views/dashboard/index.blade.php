@@ -205,6 +205,101 @@
         </div>
     </div>
 </div>
+    <!-- Monthly Summary Modal -->
+    <div x-data="{ show: {{ $showMonthlySummary ? 'true' : 'false' }} }"
+         x-show="show"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-90"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-90"
+         class="fixed inset-0 z-50 flex items-center justify-center px-4"
+         style="display: none;">
+        
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm" @click="show = false"></div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 overflow-hidden border border-slate-100">
+            <!-- Header -->
+            <div class="text-center mb-6">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-indigo-50 mb-4">
+                    <i class="fa-solid fa-chart-pie text-indigo-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">
+                    Monthly Summary
+                </h3>
+                <p class="text-sm text-gray-500">
+                    Ringkasan keuangan bulan {{ now()->translatedFormat('F Y') }}
+                </p>
+            </div>
+
+            <!-- Stats -->
+            <div class="space-y-4">
+                <!-- Pemasukan -->
+                <div class="flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-emerald-100 rounded-full text-emerald-600">
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Pemasukan</p>
+                            <p class="text-xs text-emerald-600">Estimasi bulanan</p>
+                        </div>
+                    </div>
+                    <p class="text-lg font-bold text-emerald-700">
+                        Rp {{ number_format(($total_pendapatan ?? 0) / 12, 0, ',', '.') }}
+                    </p>
+                </div>
+
+                <!-- Pengeluaran -->
+                <div class="flex items-center justify-between p-4 rounded-2xl bg-rose-50 border border-rose-100">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-rose-100 rounded-full text-rose-600">
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-rose-800 uppercase tracking-wide">Pengeluaran</p>
+                            <p class="text-xs text-rose-600">Total bulan ini</p>
+                        </div>
+                    </div>
+                    <p class="text-lg font-bold text-rose-700">
+                        Rp {{ number_format($total_pengeluaran ?? 0, 0, ',', '.') }}
+                    </p>
+                </div>
+                
+                <!-- Sisa -->
+                 <div class="flex items-center justify-between p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-indigo-100 rounded-full text-indigo-600">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-indigo-800 uppercase tracking-wide">Sisa</p>
+                            <p class="text-xs text-indigo-600">Pemasukan - Pengeluaran</p>
+                        </div>
+                    </div>
+                    <p class="text-lg font-bold text-indigo-700">
+                        @php
+                            $pemasukan = ($total_pendapatan ?? 0) / 12;
+                            $sisa = $pemasukan - ($total_pengeluaran ?? 0);
+                        @endphp
+                        Rp {{ number_format($sisa, 0, ',', '.') }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Button -->
+            <div class="mt-8">
+                <button @click="show = false" 
+                        class="w-full py-3 px-4 bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold rounded-xl transition shadow-lg">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')

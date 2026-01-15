@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Receipt;
 use App\Models\DaftarBelanja;
+use App\Models\ItemBelanja;
 use App\Models\PengeluaranBulanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,6 +47,7 @@ class ReceiptController extends Controller
     {
         $request->validate([
             'receipt_image'     => 'required|image|mimes:jpg,jpeg,png|max:4096',
+            'title'             => 'nullable|string|max:255',
             'daftar_belanja_id' => 'nullable|exists:daftar_belanjas,id',
             'tanggal_belanja'   => 'nullable|date',
         ]);
@@ -99,9 +101,21 @@ class ReceiptController extends Controller
             logger("Warning: Total not extracted from OCR text.");
         }
 
+        // Buat ItemBelanja otomatis
+        $itemBelanja = ItemBelanja::create([
+            'daftar_belanja_id' => $daftarBelanja->id,
+            'nama_barang'       => $request->title ?: 'Struk ' . ($ocr_total ? 'Rp ' . number_format($ocr_total, 0, ',', '.') : $filename),
+            'qty'               => 1,
+            'harga_satuan'      => $ocr_total ?? 0,
+            'total_harga'       => $ocr_total ?? 0,
+            'status'            => 'Sudah Dibeli',
+        ]);
+
         $receipt = Receipt::create([
             'user_id'           => $user->id,
+            'title'             => $request->title,
             'daftar_belanja_id' => $daftarBelanja->id,
+            'item_belanja_id'   => $itemBelanja->id,
             'filename'          => $filename,
             'file_path'         => $path,
             'transaction_date'  => $tanggalBelanja,
@@ -115,12 +129,10 @@ class ReceiptController extends Controller
             'status_ocr'      => 'Selesai',
         ]);
 
-        // Update total_belanja di daftar_belanja (kalau ada total)
-        if ($receipt->total_amount !== null) {
-            $daftarBelanja->update([
-                'total_belanja' => $receipt->total_amount,
-            ]);
-        }
+        // Update total_belanja di daftar_belanja (sum dari item)
+        $daftarBelanja->update([
+            'total_belanja' => $daftarBelanja->itemBelanjas()->sum('total_harga'),
+        ]);
 
         // Update pengeluaran bulanan (budget) dari total struk
         if ($receipt->total_amount) {
@@ -153,6 +165,7 @@ class ReceiptController extends Controller
         $this->authorizeReceipt($receipt);
 
         $request->validate([
+            'title'           => 'nullable|string|max:255',
             'total_amount'    => 'required|string',
             'subtotal_amount' => 'nullable|string',
         ]);
@@ -169,14 +182,24 @@ class ReceiptController extends Controller
         }
 
         $receipt->update([
+            'title'           => $request->title,
             'total_amount'    => $total,
             'subtotal_amount' => $subtotal,
         ]);
 
-        // Update daftar_belanja jika terhubung
+        // Update ItemBelanja terkait jika ada
+        if ($receipt->itemBelanja) {
+            $receipt->itemBelanja->update([
+                'nama_barang'  => $request->title ?: $receipt->itemBelanja->nama_barang,
+                'harga_satuan' => $total,
+                'total_harga'  => $total,
+            ]);
+        }
+
+        // Update daftar_belanja total
         if ($receipt->daftarBelanja) {
             $receipt->daftarBelanja->update([
-                'total_belanja' => $total,
+                'total_belanja' => $receipt->daftarBelanja->itemBelanjas()->sum('total_harga'),
             ]);
         }
 
@@ -197,6 +220,18 @@ class ReceiptController extends Controller
 
         if ($receipt->file_path && Storage::disk('public')->exists($receipt->file_path)) {
             Storage::disk('public')->delete($receipt->file_path);
+        }
+
+        // Hapus item belanja terkait
+        if ($receipt->itemBelanja) {
+            $receipt->itemBelanja->delete();
+        }
+
+        // Update DaftarBelanja total
+        if ($receipt->daftarBelanja) {
+            $receipt->daftarBelanja->update([
+                'total_belanja' => $receipt->daftarBelanja->itemBelanjas()->sum('total_harga'),
+            ]);
         }
 
         // Kurangi pengeluaran bulanan
@@ -223,9 +258,17 @@ class ReceiptController extends Controller
             'subtotal_amount' => $receipt->ocr_subtotal,
         ]);
 
+        // Update ItemBelanja terkait
+        if ($receipt->itemBelanja) {
+            $receipt->itemBelanja->update([
+                'harga_satuan' => $newTotal,
+                'total_harga'  => $newTotal,
+            ]);
+        }
+
         if ($receipt->daftarBelanja) {
             $receipt->daftarBelanja->update([
-                'total_belanja' => $newTotal,
+                'total_belanja' => $receipt->daftarBelanja->itemBelanjas()->sum('total_harga'),
             ]);
         }
 

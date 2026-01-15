@@ -42,123 +42,120 @@
               class="flex flex-col gap-4 lg:gap-6 px-5 md:px-6 lg:px-8 py-5">
             @csrf
 
+            {{-- Form Upload (Grid Layout) --}}
             <div class="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-6">
-                {{-- Datepicker custom --}}
-                <div class="w-full lg:w-1/3"
-                     x-data="customDatepicker('{{ now()->format('Y-m-d') }}')"
-                     x-init="
-                        init();
-                        $watch('value', function (val) {
-                            $root.selectedDate = val || $root.today;
-                            $root.updateInfo();
-                        });
-                     "
-                >
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">
-                        Tanggal Belanja
-                    </label>
-                    <p class="text-[11px] text-gray-500 mb-2">
-                        Pilih tanggal transaksi pada struk. Kalau dikosongkan, sistem akan memakai hari ini.
-                    </p>
-
-                    <div class="relative max-w-xs">
-                        <div class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
-                            <i class="fa-regular fa-calendar text-gray-400 text-sm"></i>
-                        </div>
-
-                        <input
-                            type="text"
-                            readonly
-                            x-on:click="toggle()"
-                            x-on:keydown.escape.window="open = false"
-                            x-model="displayValue"
-                            placeholder="dd/mm/yyyy"
-                            class="w-full pl-10 pr-10 py-2.5 text-xs md:text-sm text-slate-800 placeholder:text-slate-400
-                                   rounded-full border border-slate-200 bg-slate-50 shadow-sm cursor-pointer
-                                   focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
-                        >
-
-                        <input type="hidden" name="tanggal_belanja" x-model="value">
-
-                        <button type="button"
-                                x-show="value"
-                                x-on:click="clear()"
-                                class="absolute inset-y-0 right-8 flex items-center text-xs text-slate-400 hover:text-slate-600">
-                            ✕
-                        </button>
-
-                        <div x-show="open"
-                             x-transition
-                             x-on:click.outside="open = false"
-                             class="absolute z-50 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-slate-100 p-3">
-                            <div class="flex items-center justify-between mb-2">
-                                <button type="button"
-                                        class="p-1.5 rounded-full hover:bg-slate-100"
-                                        x-on:click="prevMonth()">
-                                    <i class="fa-solid fa-chevron-left text-xs text-slate-500"></i>
-                                </button>
-                                <div class="text-sm font-semibold text-slate-800" x-text="monthLabel"></div>
-                                <button type="button"
-                                        class="p-1.5 rounded-full hover:bg-slate-100"
-                                        x-on:click="nextMonth()">
-                                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
-                                </button>
-                            </div>
-
-                            <div class="grid grid-cols-7 gap-1 mb-1">
-                                <template x-for="d in ['Su','Mo','Tu','We','Th','Fr','Sa']" :key="d">
-                                    <div class="text-[11px] text-center text-slate-400" x-text="d"></div>
-                                </template>
-                            </div>
-
-                            <div class="grid grid-cols-7 gap-1">
-                                <template x-for="blank in blanks" :key="'b'+blank">
-                                    <div class="h-7 text-xs"></div>
-                                </template>
-
-                                <template x-for="day in days" :key="'d'+day">
-                                    <button type="button"
-                                            class="h-7 w-7 mx-auto flex items-center justify-center text-xs rounded-full transition"
-                                            :class="{
-                                                'bg-rose-500 text-white font-semibold': isSelected(day),
-                                                'bg-slate-900 text-white font-semibold': isToday(day) && !isSelected(day),
-                                                'text-slate-700 hover:bg-slate-100': !isToday(day) && !isSelected(day)
-                                            }"
-                                            x-text="day"
-                                            x-on:click="select(day)">
-                                    </button>
-                                </template>
-                            </div>
-
-                            <div class="mt-2 flex justify-end">
-                                <button type="button"
-                                        class="px-3 py-1.5 rounded-full text-[11px] font-medium text-rose-600 hover:bg-rose-50"
-                                        x-on:click="selectToday()">
-                                    Today
-                                </button>
-                            </div>
-                        </div>
+                
+                {{-- Left Column: Title & Date --}}
+                <div class="w-full lg:w-1/3 flex flex-col gap-4">
+                    
+                    {{-- Title Input --}}
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">
+                            Judul Struk (Opsional)
+                        </label>
+                        <input type="text" 
+                               name="title" 
+                               placeholder="Contoh: Belanja Bulanan"
+                               class="w-full px-4 py-2.5 text-xs md:text-sm text-slate-800 placeholder:text-slate-400
+                                      rounded-full border border-slate-200 bg-slate-50 shadow-sm
+                                      focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
                     </div>
 
-                    <div class="mt-2 text-[11px]">
-                        <p class="text-gray-500">
-                            Tanggal terpilih:
-                            <span class="font-semibold text-gray-800" x-text=" $root.formattedDate "></span>
+                    {{-- Datepicker custom --}}
+                    <div x-data="customDatepicker('{{ now()->format('Y-m-d') }}')"
+                         x-init="
+                            init();
+                            $watch('value', function (val) {
+                                $root.selectedDate = val || $root.today;
+                                $root.updateInfo();
+                            });
+                         "
+                    >
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">
+                            Tanggal Belanja
+                        </label>
+                        <p class="text-[11px] text-gray-500 mb-2">
+                            Pilih tanggal transaksi.
                         </p>
-                        <p class="mt-1"
-                           :class="$root.hasTotal ? 'text-emerald-600' : 'text-gray-500'">
-                            <template x-if="$root.hasTotal">
-                                <span>
-                                    Total belanja di tanggal ini:
-                                    <span class="font-semibold" x-text="$root.formattedTotal"></span>
-                                </span>
-                            </template>
-                            <template x-if="!$root.hasTotal">
-                                <span>
-                                    Belum ada belanja yang tercatat di tanggal ini. Struk yang diupload akan membuat catatan baru.
-                                </span>
-                            </template>
-                        </p>
+    
+                        <div class="relative max-w-xs">
+                            <div class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                                <i class="fa-regular fa-calendar text-gray-400 text-sm"></i>
+                            </div>
+    
+                            <input
+                                type="text"
+                                readonly
+                                x-on:click="toggle()"
+                                x-on:keydown.escape.window="open = false"
+                                x-model="displayValue"
+                                placeholder="dd/mm/yyyy"
+                                class="w-full pl-10 pr-10 py-2.5 text-xs md:text-sm text-slate-800 placeholder:text-slate-400
+                                       rounded-full border border-slate-200 bg-slate-50 shadow-sm cursor-pointer
+                                       focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+                            >
+    
+                            <input type="hidden" name="tanggal_belanja" x-model="value">
+    
+                            <button type="button"
+                                    x-show="value"
+                                    x-on:click="clear()"
+                                    class="absolute inset-y-0 right-8 flex items-center text-xs text-slate-400 hover:text-slate-600">
+                                ✕
+                            </button>
+    
+                            <div x-show="open"
+                                 x-transition
+                                 x-on:click.outside="open = false"
+                                 class="absolute z-50 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-slate-100 p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <button type="button"
+                                            class="p-1.5 rounded-full hover:bg-slate-100"
+                                            x-on:click="prevMonth()">
+                                        <i class="fa-solid fa-chevron-left text-xs text-slate-500"></i>
+                                    </button>
+                                    <div class="text-sm font-semibold text-slate-800" x-text="monthLabel"></div>
+                                    <button type="button"
+                                            class="p-1.5 rounded-full hover:bg-slate-100"
+                                            x-on:click="nextMonth()">
+                                        <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                                    </button>
+                                </div>
+    
+                                <div class="grid grid-cols-7 gap-1 mb-1">
+                                    <template x-for="d in ['Su','Mo','Tu','We','Th','Fr','Sa']" :key="d">
+                                        <div class="text-[11px] text-center text-slate-400" x-text="d"></div>
+                                    </template>
+                                </div>
+    
+                                <div class="grid grid-cols-7 gap-1">
+                                    <template x-for="blank in blanks" :key="'b'+blank">
+                                        <div class="h-7 text-xs"></div>
+                                    </template>
+    
+                                    <template x-for="day in days" :key="'d'+day">
+                                        <button type="button"
+                                                class="h-7 w-7 mx-auto flex items-center justify-center text-xs rounded-full transition"
+                                                :class="{
+                                                    'bg-rose-500 text-white font-semibold': isSelected(day),
+                                                    'bg-slate-900 text-white font-semibold': isToday(day) && !isSelected(day),
+                                                    'text-slate-700 hover:bg-slate-100': !isToday(day) && !isSelected(day)
+                                                }"
+                                                x-text="day"
+                                                x-on:click="select(day)">
+                                        </button>
+                                    </template>
+                                </div>
+    
+                                <div class="mt-2 flex justify-end">
+                                    <button type="button"
+                                            class="px-3 py-1.5 rounded-full text-[11px] font-medium text-rose-600 hover:bg-rose-50"
+                                            x-on:click="selectToday()">
+                                        Today
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -169,40 +166,45 @@
                     </label>
 
                     <div id="dropzone"
-                         class="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-5 text-center cursor-pointer transition hover:border-[#ed1c24] hover:bg-rose-50">
+                         class="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-5 text-center cursor-pointer transition hover:border-[#ed1c24] hover:bg-rose-50 min-h-[200px]">
                         <input
                             id="receipt_image"
                             type="file"
                             name="receipt_image"
                             accept="image/*"
                             required
-                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                         >
 
-                        <div class="pointer-events-none flex flex-col items-center w-full">
+                        <div class="pointer-events-none flex flex-col items-center w-full z-0">
+                            {{-- Preview Wrapper --}}
                             <div id="previewWrapper" class="w-full mb-3 hidden">
                                 <img id="previewImage"
                                      src=""
                                      alt="Preview struk"
-                                     class="mx-auto max-h-40 w-auto object-contain rounded-lg border border-gray-200 bg-white">
+                                     class="mx-auto max-h-60 w-auto object-contain rounded-lg border border-gray-200 bg-white shadow-sm">
                             </div>
 
-                            <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow">
-                                <i class="fa-solid fa-receipt text-[#ed1c24]"></i>
+                            <div id="placeholder" class="flex flex-col items-center">
+                                <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow">
+                                    <i class="fa-solid fa-receipt text-[#ed1c24]"></i>
+                                </div>
+                                <p class="text-sm font-medium text-gray-800">
+                                    Drop file di sini atau klik untuk pilih
+                                </p>
+                                <p id="fileName" class="mt-1 text-xs text-gray-600">
+                                    Belum ada file yang dipilih.
+                                </p>
+                                <p class="mt-1 text-[11px] text-gray-400">
+                                    Format: JPG, JPEG, PNG. Maksimal 4 MB.
+                                </p>
                             </div>
-                            <p class="text-sm font-medium text-gray-800">
-                                Drop file di sini atau klik untuk pilih
-                            </p>
-                            <p id="fileName" class="mt-1 text-xs text-gray-600">
-                                Belum ada file yang dipilih.
-                            </p>
-                            <p class="mt-1 text-[11px] text-gray-400">
-                                Format: JPG, JPEG, PNG. Maksimal 4 MB.
-                            </p>
                         </div>
                     </div>
                 </div>
             </div>
+
+
 
             {{-- Tombol --}}
             <div class="mt-4 flex justify-end">
@@ -255,9 +257,13 @@
                         </button>
 
                         <div class="mt-3 space-y-1.5">
-                            <p class="text-xs font-semibold text-gray-800 break-all">
-                                {{ $receipt->filename }}
+                                {{ $receipt->title ?? $receipt->filename }}
                             </p>
+                            @if($receipt->title)
+                                <p class="text-[10px] text-gray-400 truncate">
+                                    {{ $receipt->filename }}
+                                </p>
+                            @endif
 
                             @if($receipt->daftarBelanja)
                                 <p class="text-xs text-gray-500">
@@ -436,13 +442,21 @@
             isSelected: function (day) {
                 if (!this.value) return false;
                 var d = new Date(this.year, this.month, day);
-                var iso = d.toISOString().slice(0,10);
+                // Fix timezone issue for comparison
+                var year  = d.getFullYear();
+                var month = String(d.getMonth() + 1).padStart(2, '0');
+                var day   = String(d.getDate()).padStart(2, '0');
+                var iso   = year + '-' + month + '-' + day;
                 return iso === this.value;
             },
 
             select: function (day) {
                 var d = new Date(this.year, this.month, day);
-                this.value = d.toISOString().slice(0,10);
+                // Fix timezone issue by manually formatting YYYY-MM-DD
+                var year  = d.getFullYear();
+                var month = String(d.getMonth() + 1).padStart(2, '0');
+                var day   = String(d.getDate()).padStart(2, '0');
+                this.value = year + '-' + month + '-' + day;
                 this.displayValue = this.formatDisplay(d);
                 this.open = false;
             },
@@ -541,6 +555,7 @@
     var fileNameTxt = document.getElementById('fileName');
     var previewImg  = document.getElementById('previewImage');
     var previewWrap = document.getElementById('previewWrapper');
+    var placeholder = document.getElementById('placeholder');
 
     function handleFile(file) {
         if (!file) return;
@@ -550,6 +565,7 @@
         reader.onload = function (e) {
             previewImg.src = e.target.result;
             previewWrap.classList.remove('hidden');
+            if (placeholder) placeholder.classList.add('hidden');
         };
         reader.readAsDataURL(file);
     }
@@ -578,6 +594,7 @@
                 fileNameTxt.textContent = 'Belum ada file yang dipilih.';
                 previewImg.src = '';
                 previewWrap.classList.add('hidden');
+                if (placeholder) placeholder.classList.remove('hidden');
             }
         });
     }

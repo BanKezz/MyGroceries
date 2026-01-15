@@ -17,6 +17,13 @@ class DashboardController extends Controller
         $userId = $user->id;
         $today  = now()->toDateString();
 
+        // Cek apakah user baru login (belum lihat summary bulan ini di sesi ini)
+        $showMonthlySummary = false;
+        if (!session()->has('has_seen_monthly_summary')) {
+            session()->put('has_seen_monthly_summary', true);
+            $showMonthlySummary = true;
+        }
+
         // List belanja hari ini (barang)
         $listBelanjaHariIni = DaftarBelanja::where('user_id', $userId)
             ->whereDate('tanggal_belanja', $today)
@@ -74,6 +81,7 @@ class DashboardController extends Controller
 
         return view('dashboard.index', [
             'listBelanjaHariIni' => $listBelanjaHariIni,
+            'showMonthlySummary' => $showMonthlySummary,
 
             // ringkasan barang harian
             'totalBarang'        => $totalBarang,

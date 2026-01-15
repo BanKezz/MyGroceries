@@ -299,6 +299,7 @@ class BelanjaController extends Controller
                 ->withQueryString();
 
             $totalBelanja = ItemBelanja::where('daftar_belanja_id', $daftar->id)
+                ->where('status', 'Sudah Dibeli')
                 ->sum('total_harga');
         } else {
             $items = collect();

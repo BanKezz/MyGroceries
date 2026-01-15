@@ -80,6 +80,23 @@
                             @csrf
                             @method('PUT')
 
+                            {{-- Title --}}
+                            <div class="space-y-2">
+                                <label for="title" class="block text-sm font-medium text-slate-800">
+                                    Judul Struk (Opsional)
+                                </label>
+                                <input
+                                    id="title"
+                                    type="text"
+                                    name="title"
+                                    value="{{ old('title', $receipt->title) }}"
+                                    placeholder="Contoh: Belanja Mingguan"
+                                    class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm
+                                           text-slate-900 placeholder:text-slate-400
+                                           focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+                                >
+                            </div>
+
                             {{-- Total --}}
                             <div class="space-y-2">
                                 <label for="total_amount" class="block text-sm font-medium text-slate-800">

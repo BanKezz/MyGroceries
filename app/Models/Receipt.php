@@ -11,6 +11,8 @@ class Receipt extends Model
 
     protected $fillable = [
         'user_id',
+        'title',
+        'item_belanja_id',
         'daftar_belanja_id',
         'filename',
         'file_path',
@@ -39,5 +41,10 @@ class Receipt extends Model
     public function daftarBelanja()
     {
         return $this->belongsTo(DaftarBelanja::class);
+    }
+
+    public function itemBelanja()
+    {
+        return $this->belongsTo(ItemBelanja::class);
     }
 }
